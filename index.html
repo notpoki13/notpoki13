@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>notpoki13 · Roblox Developer</title>
+<style>
+:root{--ac:#2f6bff;--r:16px;--nav:68px}
+[data-mode=dark]{--bg:#0b0e14;--card:#141a24;--tx:#eaf0fa;--mu:#8b97ab;--bd:#222c3b}
+[data-mode=light]{--bg:#f2f5fa;--card:#fff;--tx:#10151f;--mu:#5d6b82;--bd:#dde3ee}
+[data-font=system]{--ff:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+[data-font=serif]{--ff:Georgia,"Times New Roman",serif}
+[data-font=mono]{--ff:ui-monospace,Menlo,Consolas,monospace}
+[data-font=rounded]{--ff:"Trebuchet MS","Avenir Next",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{box-sizing:border-box}
+body{margin:0;color:var(--tx);font:15px/1.5 var(--ff);background:var(--bg);min-height:100vh;padding-top:env(safe-area-inset-top,0px);overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;z-index:-1;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:0;pointer-events:none;background:var(--ac)}
+[data-bg=gradient] body::before{opacity:.22;top:-25vmax;left:-20vmax;animation:drift 18s ease-in-out infinite alternate}
+[data-bg=gradient] body::after{opacity:.12;bottom:-30vmax;right:-25vmax;animation:drift 24s ease-in-out infinite alternate-reverse}
+[data-bg=grid] body{background:linear-gradient(var(--bd) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,var(--bd) 1px,transparent 1px) 0 0/32px 32px,var(--bg)}
+@keyframes drift{to{transform:translate(12vmax,8vmax) scale(1.15)}}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes inr{from{opacity:0;transform:translateX(26px)}}
+@keyframes inl{from{opacity:0;transform:translateX(-26px)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.98)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:translateY(-4px) scale(1.18)}100%{transform:translateY(-2px) scale(1.08)}}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px calc(var(--nav) + 40px + env(safe-area-inset-bottom,0px))}
+.in-r{animation:inr .4s cubic-bezier(.2,.8,.2,1)}
+.in-l{animation:inl .4s cubic-bezier(.2,.8,.2,1)}
+.anim .st{animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*55ms)}
+.hero{text-align:center;padding:14px 0 6px}
+.av{width:180px;height:180px;object-fit:contain;animation:float 5s ease-in-out infinite;filter:drop-shadow(0 12px 26px color-mix(in srgb,var(--ac) 50%,transparent))}
+h1{font-size:30px;margin:6px 0 0}
+.tag{color:var(--ac);font-weight:700;margin:2px 0 8px}
+.bio{color:var(--mu);max-width:520px;margin:0 auto;white-space:pre-line}
+h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin:26px 0 10px}
+h2.ph{font-size:22px;letter-spacing:0;text-transform:none;color:var(--tx);margin:6px 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px;transition:transform .25s,border-color .25s}
+.card:active{transform:scale(.985);border-color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.big{font-size:26px;font-weight:800;color:var(--ac)}
+.mu{color:var(--mu);font-size:13px}
+.stack{display:grid;gap:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;border:1px solid var(--bd);font-size:12px;color:var(--mu)}
+.chip.ac{border-color:var(--ac);color:var(--ac)}
+.skills{display:flex;gap:8px;flex-wrap:wrap}
+.skills .chip{font-size:14px;color:var(--tx);background:var(--card);padding:6px 14px}
+a.btn,button.btn{display:inline-block;text-decoration:none;background:var(--ac);color:#fff;border:0;border-radius:calc(var(--r) - 4px);padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.94)}
+a.btn.g,button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.live{color:#22c55e;font-size:11px}
+.empty{text-align:center;color:var(--mu);padding:40px 10px}
+/* bottom nav */
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--bd)}
+#nav .ind{position:absolute;top:6px;left:8px;height:calc(var(--nav) - 12px);width:calc((100% - 16px)/5);transition:transform .45s cubic-bezier(.3,1.3,.4,1)}
+#nav .ind::before{content:"";position:absolute;inset:0 6px;border-radius:16px;background:color-mix(in srgb,var(--ac) 18%,transparent)}
+#nav button{position:relative;height:calc(var(--nav) - 12px);background:none;border:0;color:var(--mu);font:inherit;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;transition:color .3s}
+#nav button svg{width:24px;height:24px;transition:transform .3s}
+#nav button.on{color:var(--ac)}
+#nav button.on svg{animation:pop .45s ease both}
+#nav button:active svg{transform:scale(.85)}
+/* settings */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px}
+.tabs button{white-space:nowrap}
+.tabs .on{background:var(--ac);color:#fff;border-color:var(--ac)}
+label{display:block;font-size:12px;color:var(--mu);margin:8px 0 3px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 10px}
+input[type=checkbox]{width:auto}
+input[type=color]{padding:2px;height:42px}
+textarea{min-height:80px;resize:vertical}
+.it{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.it button{margin-top:8px}
+.note{font-size:12px;color:var(--mu);margin:10px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap"><div id="view"></div></div>
+<nav id="nav"></nav>
+
+<script>
+var KEY="notpoki13.site.v1",C,pg="home",scur="profile",LIVE={};
+var DEF={
+ name:"notpoki13",tag:"Roblox Developer",bio:"I build Roblox games. Horror, mystery and things that shouldn’t be this fun.",
+ avatar:"avatar.webp",accent:"#2f6bff",mode:"dark",bg:"gradient",font:"system",radius:16,auto:true,
+ tabNames:{home:"Home",games:"Games",awards:"Awards",connect:"Connect",settings:"Customize"},
+ order:["stats","skills","games","awards","links","blocks"],
+ show:{stats:true,skills:true,games:true,awards:true,links:true,blocks:true},
+ titles:{stats:"Stats",skills:"Skills",games:"Games",awards:"Awards & milestones",links:"Find me",blocks:"More"},
+ stats:[{label:"Total visits",mode:"visits",value:""},{label:"Games made",mode:"games",value:""},{label:"Playing now",mode:"playing",value:""},{label:"Years building",mode:"manual",value:"1"}],
+ games:[
+  {name:"Subliminal",place:"",desc:"The game the official Roblox account played.",status:"Released",visits:"",playing:""},
+  {name:"Backrooms",place:"",desc:"Multiplayer horror. Escape through different levels with multiple endings.",status:"In development",visits:"",playing:""},
+  {name:"Intruders",place:"",desc:"A red two-story house, a key and an admin panel.",status:"In development",visits:"",playing:""}],
+ awards:[{title:"notpoki13’s Roblox Award",desc:"Golden Man Face trophy on a “Manliest Man” pedestal, after Roblox’s official account played Subliminal.",date:""}],
+ skills:[{t:"Luau scripting"},{t:"Roblox Studio"},{t:"Level design"},{t:"Horror atmosphere"}],
+ links:[{label:"Roblox profile",url:"https://www.roblox.com/search/users?keyword=notpoki13"}],
+ blocks:[]
+};
+var BLANK={stats:{label:"New stat",mode:"manual",value:"0"},games:{name:"New game",place:"",desc:"",status:"In development",visits:"",playing:""},awards:{title:"",desc:"",date:""},skills:{t:""},links:{label:"",url:"https://"},blocks:{title:"New section",text:""}};
+var PAGES=[
+ ["home","M3 11l9-8 9 8v10h-6v-6H9v6H3z",["stats","skills"]],
+ ["games","M7 8h10a4 4 0 014 4v1a3 3 0 01-5.2 2l-.8-1H9l-.8 1A3 3 0 013 13v-1a4 4 0 014-4zM8 11v3M6.5 12.5h3M16 12h.01M18 13.5h.01",["games"]],
+ ["awards","M8 4h8v5a4 4 0 01-8 0V4zM8 6H4v1a3 3 0 003 3M16 6h4v1a3 3 0 01-3 3M12 13v4M8 20h8",["awards"]],
+ ["connect","M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1",["links","blocks"]],
+ ["settings","M4 7h8m4 0h4M4 17h4m4 0h8M14 5v4M10 15v4",[]]
+];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}}
+function num(n){n=Number(n)||0;return n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,"")+"M":n>=1e4?(n/1e3).toFixed(1).replace(/\.0$/,"")+"K":n.toLocaleString()}
+function safeUrl(u){return /^(https?:\/\/|mailto:)/i.test(u||"")?u:"#"}
+function idx(id){for(var i=0;i<PAGES.length;i++)if(PAGES[i][0]===id)return i;return 0}
+
+/* ---------- theme + nav ---------- */
+function theme(){
+  var m=C.mode==="auto"?(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"):C.mode,d=document.documentElement;
+  d.dataset.mode=m;d.dataset.bg=C.bg;d.dataset.font=C.font;
+  d.style.setProperty("--ac",C.accent);d.style.setProperty("--r",C.radius+"px");
+  document.title=C.name+" · "+C.tag;
+}
+function nav(){
+  $("nav").innerHTML='<div class="ind" style="transform:translateX('+idx(pg)*100+'%)"></div>'+PAGES.map(function(p){
+    return '<button class="'+(p[0]===pg?"on":"")+'" onclick="go(\''+p[0]+'\')" aria-label="'+esc(C.tabNames[p[0]])+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+p[1]+'"/></svg>'+esc(C.tabNames[p[0]])+'</button>'}).join("");
+}
+
+/* ---------- sections ---------- */
+var SEC={
+ stats:function(){return '<div class="grid">'+C.stats.map(function(s){
+   var v=s.mode==="visits"?C.games.reduce(function(a,g){return a+(Number(g.visits)||0)},0):s.mode==="playing"?C.games.reduce(function(a,g){return a+(Number(g.playing)||0)},0):s.mode==="games"?C.games.length:s.value;
+   return '<div class="card"><div class="big"'+(s.mode!=="manual"?' data-to="'+(Number(v)||0)+'"':'')+'>'+esc(s.mode==="manual"?s.value:num(v))+'</div><div class="mu">'+esc(s.label)+'</div></div>'}).join("")+'</div>'},
+ skills:function(){return '<div class="skills">'+C.skills.map(function(s){return '<span class="chip">'+esc(s.t)+'</span>'}).join("")+'</div>'},
+ games:function(){return '<div class="stack">'+C.games.map(function(g){
+   return '<div class="card"><div class="row sp"><b>'+esc(g.name)+'</b><span class="chip ac">'+esc(g.status)+'</span></div>'
+   +(g.desc?'<div class="mu" style="margin:4px 0 8px">'+esc(g.desc)+'</div>':'')
+   +'<div class="row sp"><span class="mu">'+(g.visits!==""?num(g.visits)+' visits':'')+(g.playing!==""&&g.playing!=null?' · '+num(g.playing)+' playing':'')+(LIVE[g.place]?' <span class="live">● live</span>':'')+'</span>'
+   +(g.place?'<a class="btn" target="_blank" rel="noopener" href="https://www.roblox.com/games/'+esc(g.place)+'">Play</a>':'')+'</div></div>'}).join("")+'</div>'},
+ awards:function(){return '<div class="stack">'+C.awards.map(function(a){return '<div class="card"><b>🏆 '+esc(a.title)+'</b><div class="mu">'+esc(a.desc)+(a.date?' · '+esc(a.date):'')+'</div></div>'}).join("")+'</div>'},
+ links:function(){return '<div class="row">'+C.links.map(function(l){return '<a class="btn g" target="_blank" rel="noopener" href="'+esc(safeUrl(l.url))+'">'+esc(l.label)+'</a>'}).join("")+'</div>'},
+ blocks:function(){return '<div class="stack">'+C.blocks.map(function(b){return '<div class="card"><b>'+esc(b.title)+'</b><div class="mu" style="white-space:pre-line;margin-top:4px">'+esc(b.text)+'</div></div>'}).join("")+'</div>'}
+};
+
+/* ---------- drawing + transitions ---------- */
+function countUp(el){
+  var to=Number(el.dataset.to),t0=null;
+  function f(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/900),e=1-Math.pow(1-p,3);el.textContent=num(Math.round(to*e));if(p<1)requestAnimationFrame(f)}
+  el.textContent="0";requestAnimationFrame(f);
+}
+function draw(anim,dir){
+  var v=$("view"),h="";
+  if(pg==="settings"){
+    h='<h2 class="ph">'+esc(C.tabNames.settings)+'</h2><div class="tabs" id="tabs"></div><div id="db"></div>';
+  }else{
+    var p=PAGES[idx(pg)];
+    if(pg==="home")h+='<div class="hero"><img class="av" alt="'+esc(C.name)+'’s Roblox avatar" src="'+esc(C.avatar)+'"><h1>'+esc(C.name)+'</h1><div class="tag">'+esc(C.tag)+'</div><div class="bio">'+esc(C.bio)+'</div></div>';
+    else h+='<h2 class="ph">'+esc(C.tabNames[pg])+'</h2>';
+    var any=false;
+    C.order.forEach(function(k){
+      if(p[2].indexOf(k)<0||!C.show[k]||!C[k].length)return;
+      any=true;h+=(pg==="home"||p[2].length>1?'<h2>'+esc(C.titles[k])+'</h2>':'')+SEC[k]();
+    });
+    if(!any&&pg!=="home")h+='<div class="empty">Nothing here yet. Add something in '+esc(C.tabNames.settings)+'.</div>';
+  }
+  v.className="";v.innerHTML=h;
+  if(pg==="settings")stab(scur);
+  if(anim){
+    void v.offsetWidth;
+    v.className="in-"+(dir>0?"r":"l")+" anim";
+    var els=v.querySelectorAll(".hero>*,h2,.card,.skills .chip,.row>a.btn,.tabs"),i;
+    for(i=0;i<els.length;i++){els[i].classList.add("st");els[i].style.setProperty("--i",Math.min(i,12))}
+    var cs=v.querySelectorAll("[data-to]");for(i=0;i<cs.length;i++)countUp(cs[i]);
+  }
+}
+function refresh(){if(pg!=="settings")draw(false)}
+function go(id,fromHash){
+  if(id===pg){window.scrollTo({top:0,behavior:"smooth"});return}
+  var dir=idx(id)>idx(pg)?1:-1;pg=id;
+  if(!fromHash)try{history.pushState(null,"","#"+id)}catch(e){}
+  nav();draw(true,dir);window.scrollTo(0,0);
+}
+window.addEventListener("popstate",function(){var h=location.hash.slice(1);if(h&&PAGES.some(function(p){return p[0]===h}))go(h,true)});
+
+/* ---------- live roblox stats (optional, falls back to manual numbers) ---------- */
+function tf(u){var t,to=new Promise(function(_,no){t=setTimeout(function(){no(new Error("timeout"))},9000)});
+  return Promise.race([fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}),to]).then(function(d){clearTimeout(t);return d},function(e){clearTimeout(t);throw e})}
+function rb(sub,path){var raw="https://"+sub+".roblox.com"+path;
+  return["https://"+sub+".roproxy.com"+path,"https://"+sub+".ff-roproxy.com"+path,"https://corsproxy.io/?url="+encodeURIComponent(raw)]
+   .reduce(function(p,u){return p.catch(function(){return tf(u)})},Promise.reject())}
+function live(){
+  if(!C.auto)return;
+  C.games.forEach(function(g){
+    var p=String(g.place||"").replace(/\D/g,"");if(!p)return;
+    rb("apis","/universes/v1/places/"+p+"/universe").then(function(d){return rb("games","/v1/games?universeIds="+d.universeId)}).then(function(d){
+      var x=d.data&&d.data[0];if(!x)return;g.visits=x.visits;g.playing=x.playing;LIVE[g.place]=1;save();refresh();
+    }).catch(function(){});
+  });
+}
+
+/* ---------- customize ---------- */
+var STABS=[["profile","Profile"],["look","Look"],["layout","Layout"],["games","Games"],["stats","Stats"],["awards","Awards"],["skills","Skills"],["links","Links"],["blocks","Custom"],["data","Data"]];
+var FIELDS={
+ stats:[["label","Label"],["mode","Shows","sel",[["manual","My own number"],["visits","Total visits (games)"],["playing","Total playing (games)"],["games","Number of games"]]],["value","Number / text (for “My own number”)"]],
+ games:[["name","Name"],["place","Place ID (optional, enables Play + live stats)"],["desc","Description","area"],["status","Status","sel",[["Idea","Idea"],["In development","In development"],["Testing","Testing"],["Released","Released"]]],["visits","Visits (auto if live)","num"],["playing","Playing (auto if live)","num"]],
+ awards:[["title","Title"],["desc","Description","area"],["date","Date / note"]],
+ skills:[["t","Skill"]],
+ links:[["label","Button text"],["url","Link (https://…)"]],
+ blocks:[["title","Title"],["text","Text","area"]]
+};
+function chg(){save();theme();nav()}
+function setC(k,v){C[k]=v;chg()}
+function upd(key,i,k,v){C[key][i][k]=v;chg()}
+function rm(key,i){C[key].splice(i,1);chg();stab(scur)}
+function add(key){C[key].push(clone(BLANK[key]));chg();stab(scur)}
+function mv(i,d){var o=C.order,j=i+d;if(j<0||j>=o.length)return;var t=o[i];o[i]=o[j];o[j]=t;chg();stab(scur)}
+function inp(label,val,fn,type){return '<label>'+label+'</label><input type="'+(type||"text")+'" value="'+esc(val)+'" oninput="'+fn+'">'}
+function sel(label,val,opts,fn){return '<label>'+label+'</label><select onchange="'+fn+'">'+opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===val?' selected':'')+'>'+esc(o[1])+'</option>'}).join("")+'</select>'}
+function editor(key){
+  return C[key].map(function(it,i){
+    return '<div class="it">'+FIELDS[key].map(function(f){
+      var fn="upd('"+key+"',"+i+",'"+f[0]+"',this.value)";
+      if(f[2]==="area")return '<label>'+f[1]+'</label><textarea oninput="'+fn+'">'+esc(it[f[0]])+'</textarea>';
+      if(f[2]==="sel")return sel(f[1],it[f[0]],f[3],fn);
+      return inp(f[1],it[f[0]],fn,f[2]==="num"?"number":"text");
+    }).join("")+'<button class="btn g" onclick="rm(\''+key+'\','+i+')">Remove</button></div>';
+  }).join("")+'<button class="btn" onclick="add(\''+key+'\')">+ Add</button>';
+}
+function stab(t){
+  scur=t;
+  $("tabs").innerHTML=STABS.map(function(x){return '<button class="btn g'+(x[0]===t?' on':'')+'" onclick="stab(\''+x[0]+'\')">'+x[1]+'</button>'}).join("");
+  var h="";
+  if(t==="profile"){
+    h=inp("Display name",C.name,"setC('name',this.value)")+inp("Tagline",C.tag,"setC('tag',this.value)")
+     +'<label>Bio</label><textarea oninput="setC(\'bio\',this.value)">'+esc(C.bio)+'</textarea>'
+     +'<label>Avatar</label><div class="row"><label class="btn" style="margin:0;color:#fff"><input type="file" accept="image/*" id="avf" style="display:none">Upload new avatar</label><button class="btn g" onclick="setC(\'avatar\',\'avatar.webp\');stab(\'profile\')">Use avatar.webp</button></div>'
+     +inp("…or image link",C.avatar.indexOf("data:")===0?"":C.avatar,"setC('avatar',this.value)")
+     +'<p class="note">Uploaded avatars are stored in this browser only. To make a new avatar public, replace avatar.webp in your repo.</p>';
+  }else if(t==="look"){
+    h=sel("Theme",C.mode,[["dark","Dark"],["light","Light"],["auto","Match device"]],"setC('mode',this.value)")
+     +sel("Background",C.bg,[["gradient","Animated glow"],["grid","Grid"],["solid","Plain"]],"setC('bg',this.value)")
+     +sel("Font",C.font,[["system","Clean"],["rounded","Rounded"],["serif","Serif"],["mono","Mono"]],"setC('font',this.value)")
+     +'<label>Accent color</label><input type="color" value="'+esc(C.accent)+'" oninput="setC(\'accent\',this.value)">'
+     +'<label>Corner roundness</label><input type="range" min="0" max="30" value="'+C.radius+'" oninput="setC(\'radius\',Number(this.value))">'
+     +'<label><input type="checkbox" '+(C.auto?"checked":"")+' onchange="setC(\'auto\',this.checked);live()"> Auto-update game stats from Roblox when a Place ID is set</label>';
+  }else if(t==="layout"){
+    h='<p class="note">Menu names</p>'+PAGES.map(function(p){return inp(p[0],C.tabNames[p[0]],"C.tabNames."+p[0]+"=this.value;chg()")}).join("")
+     +'<p class="note" style="margin-top:18px">Sections: show, hide, rename and reorder.</p>'+C.order.map(function(k,i){
+      return '<div class="it"><label><input type="checkbox" '+(C.show[k]?"checked":"")+' onchange="C.show.'+k+'=this.checked;chg()"> Show</label>'
+       +inp("Section title",C.titles[k],"C.titles."+k+"=this.value;chg()")
+       +'<div class="row" style="margin-top:8px"><button class="btn g" onclick="mv('+i+',-1)">↑ Up</button><button class="btn g" onclick="mv('+i+',1)">↓ Down</button></div></div>'}).join("");
+  }else if(t==="data"){
+    h='<div class="row"><button class="btn" onclick="exp()">Export config.json</button><label class="btn g" style="margin:0">Import<input type="file" accept=".json" id="impf" style="display:none"></label><button class="btn g" onclick="reset()">Reset everything</button></div>'
+     +'<p class="note">Edits save in this browser. To show them to everyone: tap Export, then upload the downloaded config.json next to index.html in your GitHub repo.</p>';
+  }else h=editor(t);
+  $("db").innerHTML=h;
+  var af=$("avf");if(af)af.onchange=avatarUp;
+  var im=$("impf");if(im)im.onchange=imp;
+}
+function avatarUp(){
+  var f=this.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){var im=new Image();im.onload=function(){
+    var s=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);setC("avatar",c.toDataURL("image/png"));stab("profile")};im.src=r.result};
+  r.readAsDataURL(f);
+}
+function exp(){var cfg=clone(C);if(cfg.avatar.indexOf("data:")===0)cfg.avatar="avatar.webp";
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"}));a.download="config.json";document.body.appendChild(a);a.click();a.remove()}
+function imp(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{C=Object.assign(clone(DEF),JSON.parse(r.result));chg();stab(scur)}catch(e){}};r.readAsText(f)}
+function reset(){C=clone(DEF);try{localStorage.removeItem(KEY)}catch(e){}chg();stab(scur)}
+
+/* ---------- boot ---------- */
+(function(){
+  var base=clone(DEF);
+  function start(){
+    try{var l=localStorage.getItem(KEY);if(l)Object.assign(base,JSON.parse(l))}catch(e){}
+    C=base;
+    var h=location.hash.slice(1);if(h&&PAGES.some(function(p){return p[0]===h}))pg=h;
+    theme();nav();draw(true,1);live();setInterval(live,60000);
+  }
+  fetch("config.json").then(function(r){return r.ok?r.json():null}).then(function(j){if(j)Object.assign(base,j)}).catch(function(){}).then(start);
+})();
+</script>
+</body>
+</html>
