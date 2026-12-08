@@ -30,7 +30,7 @@ body::before,body::after{content:"";position:fixed;z-index:-1;width:60vmax;heigh
 .in-l{animation:inl .4s cubic-bezier(.2,.8,.2,1)}
 .anim .st{animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*55ms)}
 .hero{text-align:center;padding:14px 0 6px}
-.av{width:180px;height:180px;object-fit:contain;animation:float 5s ease-in-out infinite;filter:drop-shadow(0 12px 26px color-mix(in srgb,var(--ac) 50%,transparent))}
+.av{width:var(--avs,180px);height:var(--avs,180px);object-fit:contain;cursor:pointer;animation:float 5s ease-in-out infinite;filter:drop-shadow(0 12px 26px color-mix(in srgb,var(--ac) 50%,transparent))}
 h1{font-size:30px;margin:6px 0 0}
 .tag{color:var(--ac);font-weight:700;margin:2px 0 8px}
 .bio{color:var(--mu);max-width:520px;margin:0 auto;white-space:pre-line}
@@ -74,18 +74,30 @@ textarea{min-height:80px;resize:vertical}
 .it{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .it button{margin-top:8px}
 .note{font-size:12px;color:var(--mu);margin:10px 0}
+.status{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:6px 14px;border-radius:99px;background:var(--card);border:1px solid var(--bd);font-size:13px}
+.status i{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #22c55e99}70%,100%{box-shadow:0 0 0 8px transparent}}
+[data-shape=circle] .av,[data-shape=rounded] .av{object-fit:cover;background:var(--card);border:2px solid var(--ac);filter:none;box-shadow:0 12px 30px color-mix(in srgb,var(--ac) 35%,transparent)}
+[data-shape=circle] .av{border-radius:50%}
+[data-shape=rounded] .av{border-radius:28px}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid var(--bd);padding:0;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:calc(var(--nav) + 18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);background:var(--card);border:1px solid var(--bd);padding:7px 14px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:30}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.bad{border-color:#ef4444;color:#ef4444}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap"><div id="view"></div></div>
 <nav id="nav"></nav>
+<div id="toast"></div>
 
 <script>
 var KEY="notpoki13.site.v1",C,pg="home",scur="profile",LIVE={};
 var DEF={
  name:"notpoki13",tag:"Roblox Developer",bio:"I build Roblox games. Horror, mystery and things that shouldn’t be this fun.",
- avatar:"avatar.webp",accent:"#2f6bff",mode:"dark",bg:"gradient",font:"system",radius:16,auto:true,
+ avatar:"avatar.webp",avatarSize:180,avatarShape:"cutout",status:"Working on Intruders",motion:true,accent:"#2f6bff",mode:"dark",bg:"gradient",font:"system",radius:16,auto:true,
  tabNames:{home:"Home",games:"Games",awards:"Awards",connect:"Connect",settings:"Customize"},
  order:["stats","skills","games","awards","links","blocks"],
  show:{stats:true,skills:true,games:true,awards:true,links:true,blocks:true},
@@ -97,10 +109,10 @@ var DEF={
   {name:"Intruders",place:"",desc:"A red two-story house, a key and an admin panel.",status:"In development",visits:"",playing:""}],
  awards:[{title:"notpoki13’s Roblox Award",desc:"Golden Man Face trophy on a “Manliest Man” pedestal, after Roblox’s official account played Subliminal.",date:""}],
  skills:[{t:"Luau scripting"},{t:"Roblox Studio"},{t:"Level design"},{t:"Horror atmosphere"}],
- links:[{label:"Roblox profile",url:"https://www.roblox.com/search/users?keyword=notpoki13"}],
+ links:[{icon:"🎮",label:"Roblox profile",url:"https://www.roblox.com/search/users?keyword=notpoki13"}],
  blocks:[]
 };
-var BLANK={stats:{label:"New stat",mode:"manual",value:"0"},games:{name:"New game",place:"",desc:"",status:"In development",visits:"",playing:""},awards:{title:"",desc:"",date:""},skills:{t:""},links:{label:"",url:"https://"},blocks:{title:"New section",text:""}};
+var BLANK={stats:{label:"New stat",mode:"manual",value:"0"},games:{name:"New game",place:"",desc:"",status:"In development",visits:"",playing:""},awards:{title:"",desc:"",date:""},skills:{t:""},links:{icon:"🔗",label:"",url:"https://"},blocks:{title:"New section",text:""}};
 var PAGES=[
  ["home","M3 11l9-8 9 8v10h-6v-6H9v6H3z",["stats","skills"]],
  ["games","M7 8h10a4 4 0 014 4v1a3 3 0 01-5.2 2l-.8-1H9l-.8 1A3 3 0 013 13v-1a4 4 0 014-4zM8 11v3M6.5 12.5h3M16 12h.01M18 13.5h.01",["games"]],
@@ -111,7 +123,32 @@ var PAGES=[
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function clone(o){return JSON.parse(JSON.stringify(o))}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}}
+/* ---------- durable saving: IndexedDB + localStorage ---------- */
+var st,tt;
+function idb(){return new Promise(function(res,rej){var r=indexedDB.open("notpoki13",1);r.onupgradeneeded=function(){r.result.createObjectStore("kv")};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function idbSet(k,v){return idb().then(function(d){return new Promise(function(res,rej){var t=d.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)}})})}
+function idbGet(k){return idb().then(function(d){return new Promise(function(res,rej){var q=d.transaction("kv").objectStore("kv").get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
+function readLS(){try{var l=localStorage.getItem(KEY);return l?JSON.parse(l):null}catch(e){return null}}
+function toast(m,bad){var t=$("toast");t.textContent=m;t.className="show"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(function(){t.className=""},bad?4000:1400)}
+function save(){C._t=Date.now();clearTimeout(st);st=setTimeout(persist,250)}
+function persist(){
+  var ok=false;
+  try{localStorage.setItem(KEY,JSON.stringify(C));ok=true}catch(e){
+    try{var l=clone(C);if(l.avatar.indexOf("data:")===0)l.avatar="avatar.webp";localStorage.setItem(KEY,JSON.stringify(l))}catch(e2){}
+  }
+  idbSet("cfg",C).then(function(){toast("Saved ✓")},function(){toast(ok?"Saved ✓":"⚠ Couldn’t save on this device. Export a backup.",!ok)});
+}
+function spin(el){if(C.motion&&el.animate)el.animate([{transform:"rotate(0) scale(1)"},{transform:"rotate(360deg) scale(1.15)"},{transform:"rotate(360deg) scale(1)"}],{duration:700,easing:"cubic-bezier(.3,1.4,.4,1)"})}
+function swipe(){
+  var sx=null,sy=0;
+  document.addEventListener("touchstart",function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+  document.addEventListener("touchend",function(e){
+    if(sx==null||e.target.closest("input,textarea,select,.tabs"))return;
+    var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
+    if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
+    var i=idx(pg)+(dx<0?1:-1);if(i>=0&&i<PAGES.length)go(PAGES[i][0]);
+  },{passive:true});
+}
 function num(n){n=Number(n)||0;return n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,"")+"M":n>=1e4?(n/1e3).toFixed(1).replace(/\.0$/,"")+"K":n.toLocaleString()}
 function safeUrl(u){return /^(https?:\/\/|mailto:)/i.test(u||"")?u:"#"}
 function idx(id){for(var i=0;i<PAGES.length;i++)if(PAGES[i][0]===id)return i;return 0}
@@ -120,7 +157,8 @@ function idx(id){for(var i=0;i<PAGES.length;i++)if(PAGES[i][0]===id)return i;ret
 function theme(){
   var m=C.mode==="auto"?(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"):C.mode,d=document.documentElement;
   d.dataset.mode=m;d.dataset.bg=C.bg;d.dataset.font=C.font;
-  d.style.setProperty("--ac",C.accent);d.style.setProperty("--r",C.radius+"px");
+  d.dataset.shape=C.avatarShape;d.dataset.motion=C.motion?"on":"off";
+  d.style.setProperty("--ac",C.accent);d.style.setProperty("--r",C.radius+"px");d.style.setProperty("--avs",C.avatarSize+"px");
   document.title=C.name+" · "+C.tag;
 }
 function nav(){
@@ -140,7 +178,7 @@ var SEC={
    +'<div class="row sp"><span class="mu">'+(g.visits!==""?num(g.visits)+' visits':'')+(g.playing!==""&&g.playing!=null?' · '+num(g.playing)+' playing':'')+(LIVE[g.place]?' <span class="live">● live</span>':'')+'</span>'
    +(g.place?'<a class="btn" target="_blank" rel="noopener" href="https://www.roblox.com/games/'+esc(g.place)+'">Play</a>':'')+'</div></div>'}).join("")+'</div>'},
  awards:function(){return '<div class="stack">'+C.awards.map(function(a){return '<div class="card"><b>🏆 '+esc(a.title)+'</b><div class="mu">'+esc(a.desc)+(a.date?' · '+esc(a.date):'')+'</div></div>'}).join("")+'</div>'},
- links:function(){return '<div class="row">'+C.links.map(function(l){return '<a class="btn g" target="_blank" rel="noopener" href="'+esc(safeUrl(l.url))+'">'+esc(l.label)+'</a>'}).join("")+'</div>'},
+ links:function(){return '<div class="row">'+C.links.map(function(l){return '<a class="btn g" target="_blank" rel="noopener" href="'+esc(safeUrl(l.url))+'">'+esc((l.icon?l.icon+" ":"")+l.label)+'</a>'}).join("")+'</div>'},
  blocks:function(){return '<div class="stack">'+C.blocks.map(function(b){return '<div class="card"><b>'+esc(b.title)+'</b><div class="mu" style="white-space:pre-line;margin-top:4px">'+esc(b.text)+'</div></div>'}).join("")+'</div>'}
 };
 
@@ -156,7 +194,7 @@ function draw(anim,dir){
     h='<h2 class="ph">'+esc(C.tabNames.settings)+'</h2><div class="tabs" id="tabs"></div><div id="db"></div>';
   }else{
     var p=PAGES[idx(pg)];
-    if(pg==="home")h+='<div class="hero"><img class="av" alt="'+esc(C.name)+'’s Roblox avatar" src="'+esc(C.avatar)+'"><h1>'+esc(C.name)+'</h1><div class="tag">'+esc(C.tag)+'</div><div class="bio">'+esc(C.bio)+'</div></div>';
+    if(pg==="home")h+='<div class="hero"><img class="av" onclick="spin(this)" alt="'+esc(C.name)+'’s Roblox avatar" src="'+esc(C.avatar)+'"><h1>'+esc(C.name)+'</h1><div class="tag">'+esc(C.tag)+'</div><div class="bio">'+esc(C.bio)+'</div>'+(C.status?'<div class="status"><i></i>'+esc(C.status)+'</div>':'')+'</div>';
     else h+='<h2 class="ph">'+esc(C.tabNames[pg])+'</h2>';
     var any=false;
     C.order.forEach(function(k){
@@ -170,7 +208,7 @@ function draw(anim,dir){
   if(anim){
     void v.offsetWidth;
     v.className="in-"+(dir>0?"r":"l")+" anim";
-    var els=v.querySelectorAll(".hero>*,h2,.card,.skills .chip,.row>a.btn,.tabs"),i;
+    var els=v.querySelectorAll(".hero>:not(.av),h2,.card,.skills .chip,.row>a.btn,.tabs"),i;
     for(i=0;i<els.length;i++){els[i].classList.add("st");els[i].style.setProperty("--i",Math.min(i,12))}
     var cs=v.querySelectorAll("[data-to]");for(i=0;i<cs.length;i++)countUp(cs[i]);
   }
@@ -207,7 +245,7 @@ var FIELDS={
  games:[["name","Name"],["place","Place ID (optional, enables Play + live stats)"],["desc","Description","area"],["status","Status","sel",[["Idea","Idea"],["In development","In development"],["Testing","Testing"],["Released","Released"]]],["visits","Visits (auto if live)","num"],["playing","Playing (auto if live)","num"]],
  awards:[["title","Title"],["desc","Description","area"],["date","Date / note"]],
  skills:[["t","Skill"]],
- links:[["label","Button text"],["url","Link (https://…)"]],
+ links:[["icon","Icon (emoji, optional)"],["label","Button text"],["url","Link (https://…)"]],
  blocks:[["title","Title"],["text","Text","area"]]
 };
 function chg(){save();theme();nav()}
@@ -233,17 +271,21 @@ function stab(t){
   $("tabs").innerHTML=STABS.map(function(x){return '<button class="btn g'+(x[0]===t?' on':'')+'" onclick="stab(\''+x[0]+'\')">'+x[1]+'</button>'}).join("");
   var h="";
   if(t==="profile"){
-    h=inp("Display name",C.name,"setC('name',this.value)")+inp("Tagline",C.tag,"setC('tag',this.value)")
+    h=inp("Display name",C.name,"setC('name',this.value)")+inp("Tagline",C.tag,"setC('tag',this.value)")+inp("Status badge (empty hides it)",C.status,"setC('status',this.value)")
      +'<label>Bio</label><textarea oninput="setC(\'bio\',this.value)">'+esc(C.bio)+'</textarea>'
-     +'<label>Avatar</label><div class="row"><label class="btn" style="margin:0;color:#fff"><input type="file" accept="image/*" id="avf" style="display:none">Upload new avatar</label><button class="btn g" onclick="setC(\'avatar\',\'avatar.webp\');stab(\'profile\')">Use avatar.webp</button></div>'
+     +'<label>Avatar</label><img class="av" style="--avs:90px;display:block;margin:6px 0" src="'+esc(C.avatar)+'" alt=""><div class="row"><label class="btn" style="margin:0;color:#fff"><input type="file" accept="image/*" id="avf" style="display:none">Upload new avatar</label><button class="btn g" onclick="setC(\'avatar\',\'avatar.webp\');stab(\'profile\')">Use avatar.webp</button></div>'
      +inp("…or image link",C.avatar.indexOf("data:")===0?"":C.avatar,"setC('avatar',this.value)")
      +'<p class="note">Uploaded avatars are stored in this browser only. To make a new avatar public, replace avatar.webp in your repo.</p>';
   }else if(t==="look"){
-    h=sel("Theme",C.mode,[["dark","Dark"],["light","Light"],["auto","Match device"]],"setC('mode',this.value)")
+    h='<div style="text-align:center;margin-bottom:6px"><img class="av" onclick="spin(this)" alt="" src="'+esc(C.avatar)+'"></div>'+sel("Theme",C.mode,[["dark","Dark"],["light","Light"],["auto","Match device"]],"setC('mode',this.value)")
      +sel("Background",C.bg,[["gradient","Animated glow"],["grid","Grid"],["solid","Plain"]],"setC('bg',this.value)")
      +sel("Font",C.font,[["system","Clean"],["rounded","Rounded"],["serif","Serif"],["mono","Mono"]],"setC('font',this.value)")
      +'<label>Accent color</label><input type="color" value="'+esc(C.accent)+'" oninput="setC(\'accent\',this.value)">'
+     +'<div class="row" style="margin:8px 0">'+["#2f6bff","#e2231a","#22c55e","#a855f7","#f59e0b","#ec4899","#06b6d4"].map(function(c){return '<button class="sw" style="background:'+c+'" onclick="setC(\'accent\',\''+c+'\');stab(\'look\')" aria-label="'+c+'"></button>'}).join("")+'</div>'
      +'<label>Corner roundness</label><input type="range" min="0" max="30" value="'+C.radius+'" oninput="setC(\'radius\',Number(this.value))">'
+     +sel("Avatar shape",C.avatarShape,[["cutout","Cut-out (no frame)"],["circle","Circle"],["rounded","Rounded square"]],"setC('avatarShape',this.value)")
+     +'<label>Avatar size</label><input type="range" min="100" max="260" value="'+C.avatarSize+'" oninput="setC(\'avatarSize\',Number(this.value))">'
+     +'<label><input type="checkbox" '+(C.motion?"checked":"")+' onchange="setC(\'motion\',this.checked)"> Animations</label>'
      +'<label><input type="checkbox" '+(C.auto?"checked":"")+' onchange="setC(\'auto\',this.checked);live()"> Auto-update game stats from Roblox when a Place ID is set</label>';
   }else if(t==="layout"){
     h='<p class="note">Menu names</p>'+PAGES.map(function(p){return inp(p[0],C.tabNames[p[0]],"C.tabNames."+p[0]+"=this.value;chg()")}).join("")
@@ -252,8 +294,8 @@ function stab(t){
        +inp("Section title",C.titles[k],"C.titles."+k+"=this.value;chg()")
        +'<div class="row" style="margin-top:8px"><button class="btn g" onclick="mv('+i+',-1)">↑ Up</button><button class="btn g" onclick="mv('+i+',1)">↓ Down</button></div></div>'}).join("");
   }else if(t==="data"){
-    h='<div class="row"><button class="btn" onclick="exp()">Export config.json</button><label class="btn g" style="margin:0">Import<input type="file" accept=".json" id="impf" style="display:none"></label><button class="btn g" onclick="reset()">Reset everything</button></div>'
-     +'<p class="note">Edits save in this browser. To show them to everyone: tap Export, then upload the downloaded config.json next to index.html in your GitHub repo.</p>';
+    h='<div class="row"><button class="btn" onclick="exp()">Export config.json</button><button class="btn g" onclick="expFull()">Backup (with avatar)</button><label class="btn g" style="margin:0">Import<input type="file" accept=".json" id="impf" style="display:none"></label><button class="btn g" onclick="reset()">Reset everything</button></div>'
+     +'<p class="note">Edits and your uploaded avatar save on this device automatically (look for “Saved ✓”). Use Backup now and then, and Import it if anything ever disappears. To show your edits to everyone: tap Export, then upload the downloaded config.json next to index.html in your GitHub repo.</p>';
   }else h=editor(t);
   $("db").innerHTML=h;
   var af=$("avf");if(af)af.onchange=avatarUp;
@@ -262,12 +304,15 @@ function stab(t){
 function avatarUp(){
   var f=this.files[0];if(!f)return;var r=new FileReader();
   r.onload=function(){var im=new Image();im.onload=function(){
-    var s=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;
-    c.getContext("2d").drawImage(im,0,0,c.width,c.height);setC("avatar",c.toDataURL("image/png"));stab("profile")};im.src=r.result};
+    var s=Math.min(1,512/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    var u=c.toDataURL("image/webp",.92);if(u.indexOf("data:image/webp")!==0)u=c.toDataURL("image/png");
+    setC("avatar",u);stab("profile")};im.src=r.result};
   r.readAsDataURL(f);
 }
 function exp(){var cfg=clone(C);if(cfg.avatar.indexOf("data:")===0)cfg.avatar="avatar.webp";
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"}));a.download="config.json";document.body.appendChild(a);a.click();a.remove()}
+function expFull(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(C)],{type:"application/json"}));a.download="notpoki13-backup.json";document.body.appendChild(a);a.click();a.remove()}
 function imp(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{C=Object.assign(clone(DEF),JSON.parse(r.result));chg();stab(scur)}catch(e){}};r.readAsText(f)}
 function reset(){C=clone(DEF);try{localStorage.removeItem(KEY)}catch(e){}chg();stab(scur)}
 
@@ -275,10 +320,14 @@ function reset(){C=clone(DEF);try{localStorage.removeItem(KEY)}catch(e){}chg();s
 (function(){
   var base=clone(DEF);
   function start(){
-    try{var l=localStorage.getItem(KEY);if(l)Object.assign(base,JSON.parse(l))}catch(e){}
-    C=base;
-    var h=location.hash.slice(1);if(h&&PAGES.some(function(p){return p[0]===h}))pg=h;
-    theme();nav();draw(true,1);live();setInterval(live,60000);
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+    idbGet("cfg").catch(function(){return null}).then(function(d){
+      var a=readLS(),s=a;if(d&&(!a||(d._t||0)>=(a._t||0)))s=d;
+      if(s)Object.assign(base,s);
+      C=base;
+      var h=location.hash.slice(1);if(h&&PAGES.some(function(p){return p[0]===h}))pg=h;
+      theme();nav();draw(true,1);live();setInterval(live,60000);swipe();
+    });
   }
   fetch("config.json").then(function(r){return r.ok?r.json():null}).then(function(j){if(j)Object.assign(base,j)}).catch(function(){}).then(start);
 })();
